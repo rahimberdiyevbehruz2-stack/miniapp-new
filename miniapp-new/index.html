@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crash Demo</title>
+
+<style>
+body{
+  margin:0;
+  background:#121212;
+  color:#fff;
+  font-family:Arial;
+}
+
+/* HEADER */
+.header{
+  padding:12px;
+  background:#1c1c1c;
+  font-weight:bold;
+}
+
+/* CARD */
+.card{
+  margin:10px;
+  padding:15px;
+  background:#1a1a1a;
+  border-radius:15px;
+}
+
+/* GRAPH */
+#graph{
+  width:100%;
+  height:200px;
+  background:#111;
+  border-radius:12px;
+  position:relative;
+}
+
+/* MULTIPLIER */
+#multi{
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  font-size:42px;
+  color:red;
+}
+
+/* HISTORY */
+.history{
+  display:flex;
+  gap:8px;
+  margin-top:10px;
+}
+.h{
+  padding:6px 10px;
+  border-radius:8px;
+  font-weight:bold;
+}
+.red{background:#402020;color:#ff5555}
+.green{background:#204020;color:#55ff55}
+.yellow{background:#403820;color:#ffd966}
+
+/* CONTROLS */
+input,button{
+  width:100%;
+  padding:12px;
+  margin-top:8px;
+  border:none;
+  border-radius:10px;
+  font-size:16px;
+}
+button{
+  background:#3b82f6;
+  color:white;
+  font-weight:bold;
+}
+
+/* FOOTER BTN */
+.start{
+  margin:15px;
+  padding:18px;
+  background:#2563eb;
+  border-radius:16px;
+  text-align:center;
+  font-size:20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">🎮 Мини-игра Crash</div>
+
+<div class="card">
+  Номер игры: <b id="gameId">13098027</b>
+</div>
+
+<div class="card">
+  <div id="graph">
+    <div id="multi">1.00x</div>
+  </div>
+
+  <div class="history" id="history">
+    <div class="h red">X1</div>
+    <div class="h green">X2.58</div>
+    <div class="h yellow">X1.96</div>
+    <div class="h green">X2.01</div>
+  </div>
+</div>
+
+<div class="card">
+  💰 Balans: <b id="balance">1000</b><br>
+  <input id="bet" type="number" value="50" placeholder="Сумма ставки">
+  <input id="auto" type="number" placeholder="Авто стоп (например 2.00)">
+</div>
+
+<div class="start" onclick="startGame()">СТАВКА</div>
+
+<script>
+let balance = 1000;
+let multiplier = 1.00;
+let running = false;
+let crashAt = 0;
+let history = [];
+
+function startGame(){
+  if(running) return;
+  let bet = Number(betInput.value);
+  if(bet<=0 || bet>balance) return;
+
+  balance -= bet;
+  balanceEl.innerText = balance;
+
+  multiplier = 1.00;
+  crashAt = (Math.random()*6+1).toFixed(2);
+  running = true;
+  loop();
+}
+
+function loop(){
+  if(!running) return;
+
+  multiplier += 0.02;
+  multi.innerText = multiplier.toFixed(2)+"x";
+
+  let auto = Number(autoInput.value);
+  if(auto>0 && multiplier>=auto){
+    cashout();
+    return;
+  }
+
+  if(multiplier>=crashAt){
+    crash();
+    return;
+  }
+
+  requestAnimationFrame(loop);
+}
+
+function cashout(){
+  let win = betInput.value * multiplier;
+  balance += win;
+  balanceEl.innerText = balance.toFixed(0);
+  addHistory(multiplier);
+  running=false;
+}
+
+function crash(){
+  addHistory(1.00);
+  running=false;
+}
+
+function addHistory(x){
+  history.unshift(x.toFixed(2));
+  if(history.length>5) history.pop();
+  historyEl.innerHTML="";
+  history.forEach(v=>{
+    let d=document.createElement("div");
+    d.className="h "+(v<1.5?"red":v<2?"yellow":"green");
+    d.innerText="X"+v;
+    historyEl.appendChild(d);
+  });
+}
+
+/* ELEMENTS */
+const multi=document.getElementById("multi");
+const betInput=document.getElementById("bet");
+const autoInput=document.getElementById("auto");
+const balanceEl=document.getElementById("balance");
+const historyEl=document.getElementById("history");
+</script>
+
+</body>
+  </html>
